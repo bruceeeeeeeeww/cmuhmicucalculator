@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MICU 常用計算機</title>
+<style>
+    body {
+      font-family: "Arial", sans-serif;
+      background: #fefefe;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h2 {
+      background: #d9f3ff;
+      border-radius: 1em;
+      padding: 10px;
+      text-align: center;
+    }
+    .section {
+      background: #f1f8ff;
+      border-radius: 1em;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 10px #ddd;
+    }
+    label, input {
+      display: block;
+      margin: 5px 0;
+    }
+    .result {
+      font-weight: bold;
+      margin-top: 10px;
+      color: #0077cc;
+    }
+  </style>
+<style>
+.formula-block {
+  background-color: #f5faff;
+  border-left: 6px solid #4fb1f5;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+</style></head>
+<body>
+<h1 style="text-align:center;">MICU 常用計算機</h1>
+<div class="section">
+<h2>🦴 矯正鈣計算</h2><div class="formula-block"><p>矯正鈣 (mg/dL) = 血清鈣 + 0.8 × (4.0 − 白蛋白)</p></div>
+<label>血清鈣 (mg/dL)：<input id="ca" type="number"/></label>
+<label>血清白蛋白 (g/dL)：<input id="albumin" type="number"/></label>
+<button onclick="calculateCalcium()">計算</button>
+<div class="result" id="resultCa"></div>
+</div>
+<div class="section">
+<h2>💧 胸水判讀</h2>
+<label>胸水蛋白：<input id="pleuralProtein" type="number"/></label>
+<label>血清蛋白：<input id="serumProtein" type="number"/></label>
+<label>胸水 LDH：<input id="pleuralLDH" type="number"/></label>
+<label>血清 LDH：<input id="serumLDH" type="number"/></label>
+<button onclick="calculatePleural()">計算</button>
+<div class="result" id="resultPleural"></div>
+<div class="formula-block">
+<h4>💧 滲出液（Exudate） vs 漏出液（Transudate）對照表</h4>
+<table style="width:100%; border-collapse: collapse; margin-top:10px;">
+<thead>
+<tr style="background:#e0f7ff;">
+<th style="border:1px solid #ccc; padding:8px;">項目</th>
+<th style="border:1px solid #ccc; padding:8px;">滲出液（Exudate）</th>
+<th style="border:1px solid #ccc; padding:8px;">漏出液（Transudate）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #ccc; padding:8px;">胸水蛋白 / 血清蛋白</td>
+<td style="border:1px solid #ccc; padding:8px;">&gt; 0.5</td>
+<td style="border:1px solid #ccc; padding:8px;">≤ 0.5</td>
+</tr>
+<tr>
+<td style="border:1px solid #ccc; padding:8px;">胸水 LDH / 血清 LDH</td>
+<td style="border:1px solid #ccc; padding:8px;">&gt; 0.6</td>
+<td style="border:1px solid #ccc; padding:8px;">≤ 0.6</td>
+</tr>
+<tr>
+<td style="border:1px solid #ccc; padding:8px;">胸水 LDH 數值</td>
+<td style="border:1px solid #ccc; padding:8px;">&gt; 2/3 正常上限</td>
+<td style="border:1px solid #ccc; padding:8px;">≤ 2/3 正常上限</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section">
+<h2>🥤 管灌熱量與滴數計算</h2>
+<div class="formula-block"><p>每小時輸注量 = 總卡路里 ÷ 24（若有限濃度則再 ÷ 濃度）</p></div>
+<label>總卡路里：<input id="calorie" type="number"/></label>
+<label>濃度 (kcal/ml)：<input id="concentration" type="number"/></label>
+<label>輸注時間 (hr)：<input id="infuseTime" type="number" value="24"/></label>
+<button onclick="calculateTube()">計算</button>
+<div class="result" id="resultTube"></div>
+</div>
+<div class="section">
+<h2>🧪 ANC 計算</h2><div class="formula-block"><p>ANC = (Seg% + Band%) × WBC</p></div>
+<label>WBC：<input id="wbc" type="number"/></label>
+<label>Seg (%)：<input id="neutro" type="number"/></label>
+<label>Band (%)：<input id="band" type="number"/></label>
+<button onclick="calculateANC()">計算</button>
+<div id="ancResult" style="margin-top: 10px; font-weight: bold;"></div>
+<div class="formula-block">
+<h4>🚨 ANC 與感染風險對照表：</h4>
+<table style="width:100%; border-collapse: collapse; margin-top:10px;">
+<thead>
+<tr style="background:#ffe0e0;">
+<th style="border:1px solid #ccc; padding:8px;">ANC 數值 (/μL)</th>
+<th style="border:1px solid #ccc; padding:8px;">感染風險等級</th>
+<th style="border:1px solid #ccc; padding:8px;">臨床意義</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="border:1px solid #ccc; padding:8px;">≥ 1,500</td><td style="border:1px solid #ccc; padding:8px;">正常</td><td style="border:1px solid #ccc; padding:8px;">不需隔離</td></tr>
+<tr><td style="border:1px solid #ccc; padding:8px;">1,000–1,499</td><td style="border:1px solid #ccc; padding:8px;">輕度中性球低下</td><td style="border:1px solid #ccc; padding:8px;">一般觀察</td></tr>
+<tr><td style="border:1px solid #ccc; padding:8px;">500–999</td><td style="border:1px solid #ccc; padding:8px;">中度中性球低下</td><td style="border:1px solid #ccc; padding:8px;">易感染、注意防護</td></tr>
+<tr><td style="border:1px solid #ccc; padding:8px;">&lt; 500</td><td style="border:1px solid #ccc; padding:8px;">重度中性球低下</td><td style="border:1px solid #ccc; padding:8px;">高風險、需保護性隔離</td></tr>
+<tr><td style="border:1px solid #ccc; padding:8px;">&lt; 100</td><td style="border:1px solid #ccc; padding:8px;">極重度（Profound）</td><td style="border:1px solid #ccc; padding:8px;">極高感染風險，嚴格隔離</td></tr>
+</tbody>
+</table>
+</div>
+<div class="result" id="resultANC"></div>
+</div>
+<div class="section">
+<h2>💧 脫水量設定</h2><div class="formula-block"><p>
+    計算步驟：<br/>
+    ➤ 預估最終 I/O = 目前 I/O + 預計 Intake<br/>
+    ➤ 所需脫水量 = 預估最終 I/O − 目標值<br/>
+    ➤ 每小時設定量 = 所需脫水量 ÷ 剩餘小時
+    </p></div>
+<label>目前 I/O（ml）：<input id="currentIO" type="number"/></label>
+<label>目標 I/O（ml）：<input id="goalIO" type="number"/></label>
+<label>預計接下來攝入量（ml）：<input id="intake" type="number"/></label>
+<label>剩餘時間（hr）：<input id="timeLeft" type="number"/></label>
+<button onclick="calculateDehydration()">計算</button>
+<div class="result" id="resultDehydration"></div>
+</div>
+<div class="section">
+<h2>💊 藥物支數計算</h2><div class="formula-block"><p>藥物支數 = 滴速 × 24 ÷ 每支藥品容量 (ml)</p></div>
+<label>目前滴速（ml/hr）：<input id="dripRate" type="number"/></label>
+<label>單瓶藥水體積（ml）：<input id="vialVolume" type="number"/></label>
+<button onclick="calculateVials()">計算</button>
+<div class="result" id="resultVial"></div>
+</div>
+<div class="section">
+<h2>⚖️ 酸鹼平衡判讀</h2>
+<label>pH：<input id="ph" step="0.01" type="number"/></label>
+<label>pCO₂ (mmHg)：<input id="pco2" type="number"/></label>
+<label>HCO₃⁻ (mmol/L)：<input id="hco3" type="number"/></label>
+<button onclick="calculateAcidBase()">判讀</button>
+<div class="result" id="resultABG"></div>
+</div>
+<script>
+
+function calculateCalcium() {
+    const ca = parseFloat(document.getElementById("ca").value);
+    const albumin = parseFloat(document.getElementById("albumin").value);
+    if (isNaN(ca) || isNaN(albumin)) {
+        document.getElementById("resultCa").innerText = "請輸入完整數值";
+        return;
+    }
+    const corrected = 0.8 * (4.0 - albumin) + ca;
+    document.getElementById("resultCa").innerText = corrected.toFixed(2) + " mg/dL";
+}
+
+function calculatePleural() {
+    const pleuralProtein = parseFloat(document.getElementById("pleuralProtein").value);
+    const serumProtein = parseFloat(document.getElementById("serumProtein").value);
+    const pleuralLDH = parseFloat(document.getElementById("pleuralLDH").value);
+    const serumLDH = parseFloat(document.getElementById("serumLDH").value);
+    if ([pleuralProtein, serumProtein, pleuralLDH, serumLDH].some(isNaN)) {
+        document.getElementById("resultPleural").innerText = "請輸入完整數值";
+        return;
+    }
+    const criteria1 = pleuralProtein / serumProtein > 0.5;
+    const criteria2 = pleuralLDH / serumLDH > 0.6;
+    const criteria3 = pleuralLDH > 2/3 * serumLDH;
+    const isExudate = criteria1 + criteria2 + criteria3 >= 1;
+    document.getElementById("resultPleural").innerText = isExudate ? "Exudate（滲出液）" : "Transudate（漏出液）";
+}
+
+function calculateTube() {
+    const calorie = parseFloat(document.getElementById("calorie").value);
+    const concentration = parseFloat(document.getElementById("concentration").value);
+    const time = parseFloat(document.getElementById("infuseTime").value);
+    if (isNaN(calorie) || isNaN(concentration) || isNaN(time)) {
+        document.getElementById("resultTube").innerText = "請輸入完整數值";
+        return;
+    }
+    const rate = (calorie / time) / concentration;
+    document.getElementById("resultTube").innerText = rate.toFixed(2) + " ml/hr";
+}
+
+function calculateANC() {
+    const wbc = parseFloat(document.getElementById("wbc").value);
+    const seg = parseFloat(document.getElementById("neutro").value);
+    const band = parseFloat(document.getElementById("band").value);
+    if ([wbc, seg, band].some(isNaN)) {
+        document.getElementById("resultANC").innerText = "請輸入完整數值";
+        return;
+    }
+    const anc = (seg + band) * wbc;
+    document.getElementById("resultANC").innerText = anc.toFixed(2);
+}
+
+function calculateDehydration() {
+    const currentIO = parseFloat(document.getElementById("currentIO").value);
+    const goalIO = parseFloat(document.getElementById("goalIO").value);
+    const intake = parseFloat(document.getElementById("intake").value);
+    const timeLeft = parseFloat(document.getElementById("timeLeft").value);
+    if ([currentIO, goalIO, intake, timeLeft].some(isNaN)) {
+        document.getElementById("resultDehydration").innerText = "請輸入完整數值";
+        return;
+    }
+    const need = goalIO - (currentIO + intake);
+    const perHour = need / timeLeft;
+    document.getElementById("resultDehydration").innerText = perHour.toFixed(2) + " ml/hr";
+}
+
+function calculateVials() {
+    const dripRate = parseFloat(document.getElementById("dripRate").value);
+    const vialVolume = parseFloat(document.getElementById("vialVolume").value);
+    if (isNaN(dripRate) || isNaN(vialVolume)) {
+        document.getElementById("resultVial").innerText = "請輸入完整數值";
+        return;
+    }
+    const totalUse = dripRate * 24;
+    const vialsNeeded = totalUse / vialVolume;
+    document.getElementById("resultVial").innerText = Math.ceil(vialsNeeded) + " 支";
+}
+
+function calculateAcidBase() {
+    const pH = parseFloat(document.getElementById("ph").value);
+    const pCO2 = parseFloat(document.getElementById("pco2").value);
+    const HCO3 = parseFloat(document.getElementById("hco3").value);
+    if ([pH, pCO2, HCO3].some(isNaN)) {
+        document.getElementById("resultABG").innerText = "請輸入完整數值";
+        return;
+    }
+    let result = "";
+    if (pH < 7.35) {
+        result += "Acidosis / ";
+    } else if (pH > 7.45) {
+        result += "Alkalosis / ";
+    } else {
+        result += "Normal pH / ";
+    }
+
+    if (pCO2 < 35) {
+        result += "Respiratory Alkalosis";
+    } else if (pCO2 > 45) {
+        result += "Respiratory Acidosis";
+    } else if (HCO3 < 22) {
+        result += "Metabolic Acidosis";
+    } else if (HCO3 > 26) {
+        result += "Metabolic Alkalosis";
+    } else {
+        result += "Normal Compensation";
+    }
+
+    document.getElementById("resultABG").innerText = result;
+}
+  </script>
+<div class="section">
+</div>
+  <footer style="text-align:center; color:#666; font-size:0.8em; margin-top:40px;">© 2025 網頁管理創建者: 小辜N34570</footer>
+</body>
+</html>
